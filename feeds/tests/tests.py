@@ -9,9 +9,9 @@ from django.urls import reverse
 from django.utils import timezone
 
 from accounts.models import CustomUser
-from .categorizer import guess_category
-from .models import Article, Category, NewsOutlet
-from .text import sanitize_html, strip_tags
+from feeds.categorizer import guess_category
+from feeds.models import Article, Category, NewsOutlet
+from feeds.text import sanitize_html, strip_tags
 
 
 class FeedsTests(TestCase):
@@ -80,7 +80,6 @@ class FeedsTests(TestCase):
             ],
         )
         call_command('fetch_rss')
-        
         call_command('fetch_rss')
 
         fetched = Article.objects.get(article_url='https://newsinfo.inquirer.net/100')
@@ -88,7 +87,6 @@ class FeedsTests(TestCase):
         self.assertEqual(fetched.summary, 'Bangko Sentral keeps policy rate unchanged.')
         self.assertEqual(fetched.category.category_name, 'Business')
         self.assertEqual(Article.objects.filter(article_url='https://newsinfo.inquirer.net/100').count(), 1)
-
     def test_article_list_filters_and_pagination_edge_cases(self):
         self.client.force_login(self.user)
 

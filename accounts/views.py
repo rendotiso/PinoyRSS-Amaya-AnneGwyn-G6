@@ -1,7 +1,7 @@
-from django.contrib import messages
 from django.contrib.auth.mixins import LoginRequiredMixin
 from django.contrib.auth.views import LoginView
 from django.contrib.messages.views import SuccessMessageMixin
+from django.db import transaction
 from django.urls import reverse_lazy
 from django.views.generic import CreateView, TemplateView, UpdateView
 
@@ -15,6 +15,10 @@ class SignupView(SuccessMessageMixin, CreateView):
     template_name = 'registration/signup.html'
     success_url = reverse_lazy('accounts:login')
     success_message = 'Account created. You can now log in.'
+
+    @transaction.atomic
+    def form_valid(self, form):
+        return super().form_valid(form)
 
 
 class CustomLoginView(LoginView):
@@ -41,6 +45,10 @@ class ProfileView(LoginRequiredMixin, SuccessMessageMixin, UpdateView):
 
     def get_object(self, queryset=None):
         return self.request.user
+
+    @transaction.atomic
+    def form_valid(self, form):
+        return super().form_valid(form)
 
     def get_context_data(self, **kwargs):
         ctx = super().get_context_data(**kwargs)

@@ -16,7 +16,7 @@ DEFAULT_CATEGORIES = {
 }
 
 KEYWORDS = {
-    'Politics': ['senate', 'senator', 'congress', 'house of representatives', 'president', 'marcos', 'duterte',
+'Politics': ['senate', 'senator', 'congress', 'house of representatives', 'president', 'marcos', 'duterte',
                  'comelec', 'election', 'malacañang', 'malacanang', 'lawmaker', 'bill', 'ombudsman', 'impeach',
                  'mayor', 'governor', 'barangay', 'palace', 'dilg', 'politic'],
     'Business': ['peso', 'economy', 'stock', 'psei', 'inflation', 'bsp', 'bangko sentral', 'investment', 'bank',

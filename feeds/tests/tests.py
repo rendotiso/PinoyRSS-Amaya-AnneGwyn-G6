@@ -74,7 +74,7 @@ class FeedsTests(TestCase):
             entries=[
                 SimpleNamespace(
                     title='<b>BSP</b> holds interest rates steady',
-                    link='https://newsinfo.inquirer.net/100?utm_source=rss',
+                    link='https://newsinfo.inquirer.net/100',
                     summary='<p>Bangko Sentral keeps policy rate unchanged.</p>',
                     published_parsed=(2026, 12, 1, 8, 0, 0, 0, 0, 0),
                     tags=[],

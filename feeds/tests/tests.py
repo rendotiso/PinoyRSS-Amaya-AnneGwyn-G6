@@ -65,10 +65,8 @@ class FeedsTests(TestCase):
         self.assertEqual(sanitize_html(dirty), '<p>Hello <b>world</b></p>')
         self.assertEqual(strip_tags(dirty), 'Hello worldalert(1)')
 
-    @patch('feeds.management.commands.fetch_rss.urlopen')
     @patch('feeds.management.commands.fetch_rss.feedparser.parse')
-    def test_fetch_rss_command_categorizes_and_deduplicates(self, mock_parse, mock_urlopen):
-        mock_urlopen.return_value.__enter__.return_value.read.return_value = b'<rss></rss>'
+    def test_fetch_rss_command_categorizes_and_deduplicates(self, mock_parse):
         mock_parse.return_value = SimpleNamespace(
             bozo=False,
             entries=[
@@ -89,7 +87,6 @@ class FeedsTests(TestCase):
         self.assertEqual(fetched.summary, 'Bangko Sentral keeps policy rate unchanged.')
         self.assertEqual(fetched.category.category_name, 'Business')
         self.assertEqual(Article.objects.filter(article_url='https://newsinfo.inquirer.net/100').count(), 1)
-
     def test_article_list_filters_and_pagination_edge_cases(self):
         self.client.force_login(self.user)
 

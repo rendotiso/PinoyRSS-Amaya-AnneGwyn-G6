@@ -1,6 +1,7 @@
 from django.contrib import messages
 from django.contrib.auth.decorators import login_required
 from django.core.paginator import Paginator
+from django.db import transaction
 from django.db.models import Q
 from django.shortcuts import get_object_or_404, redirect, render
 from django.utils.http import url_has_allowed_host_and_scheme
@@ -25,7 +26,8 @@ def _safe_next(request, default):
 def add_bookmark(request, article_id):
     """Create: save an article (BR-03: only once per user)."""
     article = get_object_or_404(Article, pk=article_id)
-    _, created = Bookmark.objects.get_or_create(user=request.user, article=article)
+    with transaction.atomic():
+        _, created = Bookmark.objects.get_or_create(user=request.user, article=article)
     if created:
         messages.success(request, 'Saved to your bookmarks.')
     else:
@@ -36,11 +38,11 @@ def add_bookmark(request, article_id):
 @login_required
 def my_bookmarks(request):
     """Read: only the logged-in user's bookmarks, with search, category filter and pagination."""
-    qs = Bookmark.objects.filter(user=request.user).select_related('article', 'article__outlet',
-                                                                  'article__category', 'category')
+    qs = Bookmark.objects.filter(user=request.user).select_related(
+        'article', 'article__outlet', 'article__category', 'category'
+    )
     q = request.GET.get('q', '').strip()
     category = request.GET.get('category', '')
-
     if q:
         qs = qs.filter(Q(article__title__icontains=q) | Q(note__icontains=q))
     if category.isdigit():
@@ -51,7 +53,9 @@ def my_bookmarks(request):
     params = request.GET.copy()
     params.pop('page', None)
     return render(request, 'bookmarks/my_bookmarks.html', {
-        'page': page, 'q': q, 'category': category,
+        'page': page,
+        'q': q,
+        'category': category,
         'categories': Category.objects.all(),
         'total': Bookmark.objects.filter(user=request.user).count(),
         'querystring': params.urlencode(),
@@ -61,15 +65,22 @@ def my_bookmarks(request):
 @login_required
 def edit_bookmark(request, bookmark_id):
     """Update: change the note and/or the category of one of your own bookmarks."""
-    bookmark = get_object_or_404(Bookmark.objects.select_related('article', 'article__outlet', 'article__category'),
-                                 pk=bookmark_id, user=request.user)
+    bookmark = get_object_or_404(
+        Bookmark.objects.select_related('article', 'article__outlet', 'article__category'),
+        pk=bookmark_id,
+        user=request.user,
+    )
     form = BookmarkForm(request.POST or None, instance=bookmark)
     if request.method == 'POST' and form.is_valid():
-        form.save()
+        with transaction.atomic():
+            form.save()
         messages.success(request, 'Bookmark updated.')
         return redirect(_safe_next(request, 'my_bookmarks'))
-    return render(request, 'bookmarks/bookmark_edit.html', {'form': form, 'bookmark': bookmark,
-                                                            'next': request.GET.get('next', '')})
+    return render(request, 'bookmarks/bookmark_edit.html', {
+        'form': form,
+        'bookmark': bookmark,
+        'next': request.GET.get('next', ''),
+    })
 
 
 @login_required
@@ -78,7 +89,8 @@ def delete_bookmark(request, bookmark_id):
     """Delete: owners (and admins) may remove a bookmark."""
     bookmark = get_object_or_404(Bookmark, pk=bookmark_id)
     if request.user == bookmark.user or request.user.role == 'admin':
-        bookmark.delete()
+        with transaction.atomic():
+            bookmark.delete()
         messages.success(request, 'Bookmark removed.')
     else:
         messages.error(request, 'You do not have permission to delete this.')

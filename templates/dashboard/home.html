@@ -20,6 +20,17 @@
     <div class="stat"><b>{{ outlet_count }}</b><span>trusted outlets</span></div>
 </section>
 
+{% if recent_bookmarks %}
+<section class="block">
+    <div class="block-head"><h2>Pick up where you left off</h2><a href="{% url 'my_bookmarks' %}">All bookmarks</a></div>
+    <ul class="mini-list">
+        {% for b in recent_bookmarks %}
+        <li><a href="{% url 'article_detail' b.article.id %}">{{ b.article.title }}</a><span>{{ b.article.outlet.outlet_name }}</span></li>
+        {% endfor %}
+    </ul>
+</section>
+{% endif %}
+
 {% if categories %}
 <section class="block">
     <div class="block-head"><h2>Browse by topic</h2><a href="{% url 'category_list' %}">All categories</a></div>
@@ -42,21 +53,4 @@
     </div>
 </section>
 
-{% if recent_bookmarks %}
-<section class="block">
-    <div class="block-head"><h2>Pick up where you left off</h2><a href="{% url 'my_bookmarks' %}">All bookmarks</a></div>
-    <ul class="mini-list">
-        {% for b in recent_bookmarks %}
-        <li><a href="{% url 'article_detail' b.article.id %}">{{ b.article.title }}</a><span>{{ b.article.outlet.outlet_name }}</span></li>
-        {% endfor %}
-    </ul>
-</section>
-{% endif %}
-
-{% if is_admin %}
-<section class="block">
-    <a class="admin-strip" href="{% url 'admin_panel' %}"><svg aria-hidden="true"><use href="#i-shield"/></svg>
-        <span><b>Admin panel</b> Manage outlets, categories and users</span></a>
-</section>
-{% endif %}
 {% endblock %}

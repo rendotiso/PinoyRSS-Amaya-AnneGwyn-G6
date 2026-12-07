@@ -2,6 +2,7 @@ from datetime import timedelta
 
 from django.contrib.auth.decorators import login_required
 from django.core.paginator import Paginator
+from django.db import transaction
 from django.db.models import Count, Q
 from django.shortcuts import get_object_or_404, render
 from django.utils import timezone
@@ -72,11 +73,13 @@ def article_detail(request, article_id):
 
     if not article.content and article.content_fetched_at is None:
         try:
-            article.content = fetch_article_html(article.article_url)
+            fetched_content = fetch_article_html(article.article_url)
         except Exception:
-            article.content = ''
-        article.content_fetched_at = timezone.now()   # don't hammer the source on every view
-        article.save(update_fields=['content', 'content_fetched_at'])
+            fetched_content = ''
+        with transaction.atomic():
+            article.content = fetched_content
+            article.content_fetched_at = timezone.now()   # don't hammer the source on every view
+            article.save(update_fields=['content', 'content_fetched_at'])
 
     bookmark = Bookmark.objects.filter(user=request.user, article=article).first()
     return render(request, 'feeds/article_detail.html', {'article': article, 'bookmark': bookmark})

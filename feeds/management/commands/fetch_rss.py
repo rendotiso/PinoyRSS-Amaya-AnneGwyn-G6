@@ -1,4 +1,5 @@
 from datetime import datetime, timezone as dt_timezone
+from django.db import transaction
 import feedparser
 from django.core.management.base import BaseCommand
 from django.utils import timezone
@@ -51,21 +52,22 @@ class Command(BaseCommand):
                     if isinstance(t, dict)
                 ]
                 category_name = guess_category(title, clean_summary, tags=tags)
-                category_obj, _ = Category.objects.get_or_create(
-                    category_name=category_name,
-                    defaults={'description': DEFAULT_CATEGORIES.get(category_name, '')},
-                )
+                with transaction.atomic():
+                    category_obj, _ = Category.objects.get_or_create(
+                        category_name=category_name,
+                        defaults={'description': DEFAULT_CATEGORIES.get(category_name, '')},
+                    )
 
-                _, created = Article.objects.get_or_create(
-                    article_url=link,
-                    defaults={
-                        'title': title,
-                        'summary': clean_summary,
-                        'published_at': published_date,
-                        'outlet': outlet,
-                        'category': category_obj,
-                    },
-                )
+                    _, created = Article.objects.get_or_create(
+                        article_url=link,
+                        defaults={
+                            'title': title,
+                            'summary': clean_summary,
+                            'published_at': published_date,
+                            'outlet': outlet,
+                            'category': category_obj,
+                        },
+                    )
 
                 if created:
                     articles_added += 1

@@ -14,3 +14,9 @@ class BookmarkForm(forms.ModelForm):
     class Meta:
         model = Bookmark
         fields = ('note', 'category')
+
+    def clean_note(self):
+        note = (self.cleaned_data.get('note') or '').strip()
+        if len(note) > 500:
+            raise forms.ValidationError("Note cannot exceed 500 characters.")
+        return note

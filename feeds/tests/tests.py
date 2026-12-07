@@ -9,9 +9,9 @@ from django.urls import reverse
 from django.utils import timezone
 
 from accounts.models import CustomUser
-from .categorizer import guess_category
-from .models import Article, Category, NewsOutlet
-from .text import sanitize_html, strip_tags
+from feeds.categorizer import guess_category
+from feeds.models import Article, Category, NewsOutlet
+from feeds.text import sanitize_html, strip_tags
 
 
 class FeedsTests(TestCase):
@@ -65,14 +65,16 @@ class FeedsTests(TestCase):
         self.assertEqual(sanitize_html(dirty), '<p>Hello <b>world</b></p>')
         self.assertEqual(strip_tags(dirty), 'Hello worldalert(1)')
 
+    @patch('feeds.management.commands.fetch_rss.urlopen')
     @patch('feeds.management.commands.fetch_rss.feedparser.parse')
-    def test_fetch_rss_command_categorizes_and_deduplicates(self, mock_parse):
+    def test_fetch_rss_command_categorizes_and_deduplicates(self, mock_parse, mock_urlopen):
+        mock_urlopen.return_value.__enter__.return_value.read.return_value = b'<rss></rss>'
         mock_parse.return_value = SimpleNamespace(
             bozo=False,
             entries=[
                 SimpleNamespace(
                     title='<b>BSP</b> holds interest rates steady',
-                    link='https://newsinfo.inquirer.net/100',
+                    link='https://newsinfo.inquirer.net/100?utm_source=rss',
                     summary='<p>Bangko Sentral keeps policy rate unchanged.</p>',
                     published_parsed=(2026, 12, 1, 8, 0, 0, 0, 0, 0),
                     tags=[],
@@ -80,7 +82,6 @@ class FeedsTests(TestCase):
             ],
         )
         call_command('fetch_rss')
-        
         call_command('fetch_rss')
 
         fetched = Article.objects.get(article_url='https://newsinfo.inquirer.net/100')

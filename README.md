@@ -2,10 +2,10 @@
 
 PinoyRSS is a mobile news aggregator that delivers pre-curated and ad-free articles from verified Philippine news outlets. It is designed to eliminate the barrier from traditional RSS readers by providing a built-in library of trusted feeds that users can browse, search, filter and bookmark and read within the app.
 
-## Setup
+## Setup Build
 
 > [!NOTE]
-> `Ensure you have pip installed. check using: pip --verison to verify`
+> `Ensure you have pip installed. check using: pip --verison to verify` and  `cd` to your root folder
 
 ```bash
 python -m venv .venv && source .venv/bin/activate     # Windows: .venv\Scripts\activate
@@ -25,9 +25,17 @@ python manage.py migrate
 python manage.py createsuperuser                      # then set Role = Admin in /admin/ for the admin dashboard
 python manage.py seed_library                         # default categories + starter Philippine outlets
 python manage.py fetch_rss                            # pull and auto-categorise articles (re-run any time)
+```
+Before running the server, run the tests.py first through 
+
+```bash
+python manage.py test
+```
+Then run the server
+
+```bash
 python manage.py runserver
 ```
-
 
 ## Pages
 

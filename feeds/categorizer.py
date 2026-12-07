@@ -25,15 +25,15 @@ KEYWORDS = {
                  'olympic', 'sea games', 'football', 'tennis', 'championship', 'tournament', 'coach', 'league'],
     'Entertainment': ['showbiz', 'celebrity', 'actor', 'actress', 'movie', 'film', 'concert', 'kapamilya',
                       'kapuso', 'pbb', 'album', 'singer', 'netflix', 'k-pop', 'mmff', 'teleserye'],
-    'Technology': ['technology', 'tech', 'ai ', 'artificial intelligence', 'smartphone', 'app ', 'internet',
-                   'cyber', 'software', 'startup', 'google', 'meta ', 'openai', 'dost', 'satellite'],
+    'Technology': ['technology', 'tech', 'ai', 'artificial intelligence', 'smartphone', 'app', 'internet',
+                   'cyber', 'software', 'startup', 'google', 'meta', 'openai', 'dost', 'satellite'],
     'Health':   ['health', 'doh', 'hospital', 'disease', 'vaccine', 'dengue', 'covid', 'doctor', 'medical',
                  'philhealth', 'cancer', 'mental health'],
     'Weather':  ['typhoon', 'pagasa', 'storm', 'flood', 'earthquake', 'phivolcs', 'landslide', 'rain', 'weather',
                  'volcano', 'signal no'],
     'Crime':    ['police', 'pnp', 'nbi', 'arrest', 'murder', 'suspect', 'court', 'sandiganbayan', 'drugs',
                  'killed', 'shooting', 'convicted', 'scam'],
-    'World':    ['china', 'u.s.', 'united states', 'ukraine', 'russia', 'gaza', 'israel', 'asean', 'un ',
+    'World':    ['china', 'u.s.', 'united states', 'ukraine', 'russia', 'gaza', 'israel', 'asean', 'un',
                  'united nations', 'japan', 'korea', 'europe', 'taiwan', 'trump', 'global'],
     'Lifestyle': ['food', 'recipe', 'travel', 'fashion', 'restaurant', 'wellness', 'culture', 'festival',
                   'tourism', 'lifestyle', 'home', 'pets'],
@@ -62,8 +62,9 @@ def guess_category(title, summary='', tags=()):
     for cat, words in KEYWORDS.items():
         n = 0
         for w in words:
-            if re.search(r'(?<![a-z])' + re.escape(w.strip()) + (r'' if w.endswith(' ') else r'(?![a-z])'), text):
-                n += 2 if w.strip() in (title or '').lower() else 1
+            term = w.strip()
+            if re.search(r'(?<![a-z])' + re.escape(term) + r'(?![a-z])', text):
+                n += 2 if term in (title or '').lower() else 1
         if n:
             scores[cat] = n
     return max(scores, key=scores.get) if scores else 'General'

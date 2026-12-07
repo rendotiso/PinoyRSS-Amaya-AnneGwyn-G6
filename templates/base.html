@@ -45,8 +45,6 @@
                 <svg aria-hidden="true"><use href="#i-bookmark"/></svg><span>Bookmarks</span></a>
             <a href="{% url 'accounts:profile' %}" {% if page_name == 'profile' or 'password' in page_name %}class="is-active" aria-current="page"{% endif %}>
                 <svg aria-hidden="true"><use href="#i-user"/></svg><span>Profile</span></a>
-            <a href="{% url 'accounts:profile' %}" {% if page_name == 'profile' or 'password' in page_name %}class="is-active" aria-current="page"{% endif %}>
-                <svg aria-hidden="true"><use href="#i-user"/></svg><span>Profile</span></a>
             {% if user.is_staff or user.role == 'admin' %}
             <a href="{% url 'admin_panel' %}" {% if page_name == 'admin_panel' %}class="is-active" aria-current="page"{% endif %}>
                 <svg aria-hidden="true"><use href="#i-shield"/></svg><span>Admin</span></a>

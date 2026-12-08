@@ -243,5 +243,9 @@ span.helptext { padding-left: 0; }
     .hero { border-radius: 18px; padding: 1.5rem 1.1rem; }
     .search-big .btn { padding: .5rem .9rem; }
 }
+@media (max-width: 720px) {
+    .search-row { flex-wrap: wrap; border-radius: var(--radius); padding: .5rem; }
+    .hero::after { right: 20px; top: 20px; width: 64px; height: 64px; }
+}
 @media (prefers-reduced-motion: reduce) { * { transition: none !important; } }
 @media print { .topbar, .tabs, .site-footer, .reader-tools { display: none; } .reader { border: 0; } }

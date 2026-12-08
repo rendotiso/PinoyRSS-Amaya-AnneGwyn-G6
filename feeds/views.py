@@ -1,3 +1,7 @@
+import os
+from django.core.management import call_command
+from django.http import JsonResponse
+
 from datetime import timedelta
 
 from django.contrib.auth.decorators import login_required
@@ -13,6 +17,20 @@ from .models import Article, Category, NewsOutlet
 from .text import fetch_article_html
 
 PAGE_SIZE = 10
+
+
+def cron_fetch_rss(request):
+    """Endpoint for scheduled cron jobs to trigger RSS fetching."""
+    expected = os.environ.get('CRON_SECRET', '')
+    auth_header = request.headers.get('Authorization', '')
+    token = request.GET.get('token', '')
+
+    if not expected or (auth_header != f'Bearer {expected}' and token != expected):
+        return JsonResponse({'error': 'Unauthorized'}, status=401)
+
+    call_command('fetch_rss')
+    return JsonResponse({'status': 'ok', 'message': 'RSS feeds updated.'})
+
 
 
 def attach_bookmarks(user, articles):
@@ -92,3 +110,5 @@ def category_list(request):
         today_count=Count('articles', filter=Q(articles__published_at__gte=timezone.now() - timedelta(days=1))),
     )
     return render(request, 'feeds/category_list.html', {'categories': categories})
+
+

@@ -1,0 +1,25 @@
+{
+  "version": 2,
+  "builds": [
+    {
+      "src": "pinoyrss/wsgi.py",
+      "use": "@vercel/python",
+      "config": {
+        "maxLambdaSize": "15mb",
+        "runtime": "python3.12"
+      }
+    }
+  ],
+  "routes": [
+    {
+      "src": "/(.*)",
+      "dest": "pinoyrss/wsgi.py"
+    }
+  ],
+  "crons": [
+    {
+      "path": "/cron/fetch-rss/",
+      "schedule": "0 0 * * *"
+    }
+  ]
+}

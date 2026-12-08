@@ -1,10 +1,14 @@
 from datetime import timedelta
+from io import StringIO
 
+from django.contrib import messages
 from django.contrib.auth.decorators import login_required
 from django.core.exceptions import PermissionDenied
+from django.core.management import call_command
 from django.db.models import Count
-from django.shortcuts import render
+from django.shortcuts import redirect, render
 from django.utils import timezone
+from django.views.decorators.http import require_POST
 
 from bookmarks.models import Bookmark
 from feeds.models import Article, Category, NewsOutlet
@@ -41,3 +45,17 @@ def admin_panel_view(request):
         'user_total': request.user.__class__.objects.count(),
         'category_total': Category.objects.count(),
     })
+
+
+@login_required
+@require_POST
+def trigger_fetch_rss_view(request):
+    if not _is_admin(request.user):
+        raise PermissionDenied
+    out = StringIO()
+    try:
+        call_command('fetch_rss', stdout=out)
+        messages.success(request, 'RSS feeds fetched successfully.')
+    except Exception as exc:
+        messages.error(request, f'RSS fetch failed: {exc}')
+    return redirect('admin_panel')

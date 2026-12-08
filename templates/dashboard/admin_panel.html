@@ -15,7 +15,17 @@
 </section>
 
 <section class="block">
-    <div class="block-head"><h2>RSS library</h2><a href="/admin/feeds/newsoutlet/add/">Add outlet</a></div>
+    <section class="block">
+    <div class="block-head">
+        <h2>RSS library</h2>
+        <div class="form-actions" style="margin-top:0;">
+            <form method="post" action="{% url 'trigger_fetch_rss' %}" style="margin:0;">
+                {% csrf_token %}
+                <button type="submit" class="btn btn-primary btn-sm">Fetch RSS Now</button>
+            </form>
+            <a class="btn btn-ghost btn-sm" href="/admin/feeds/newsoutlet/add/">Add outlet</a>
+        </div>
+    </div>
     <div class="table-wrap">
         <table class="table">
             <thead><tr><th>Outlet</th><th>Status</th><th class="num">Articles</th></tr></thead>
